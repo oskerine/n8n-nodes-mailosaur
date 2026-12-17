@@ -109,6 +109,13 @@ The API logic lives in [`core/`](core) (no n8n imports, unit-tested with a fake 
 - [n8n community nodes documentation](https://docs.n8n.io/integrations/#community-nodes)
 - [Mailosaur API reference](https://mailosaur.com/docs/api)
 
+## Related Oskerine packages
+
+Each package works on its own; together they cover a full sign-up test in an n8n workflow.
+
+- [n8n-nodes-qa-toolkit](https://github.com/oskerine/n8n-nodes-qa-toolkit) — assert status, latency, JSON path and JSON Schema, diff responses and generate test data.
+- [n8n-nodes-testrail](https://github.com/oskerine/n8n-nodes-testrail) — create runs from CI and submit test results in bulk.
+
 ## License
 
 [MIT](LICENSE) © Al Tikhonou
