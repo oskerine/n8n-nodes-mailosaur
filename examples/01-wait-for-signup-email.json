@@ -1,0 +1,250 @@
+{
+  "name": "Mailosaur: wait for a sign-up email and extract code and link",
+  "nodes": [
+    {
+      "parameters": {},
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "start"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "token",
+              "value": "={{ 'run-' + $now.toMillis() }}",
+              "type": "string"
+            },
+            {
+              "id": "a2",
+              "name": "startedAt",
+              "value": "={{ $now.minus({ minutes: 1 }).toISO() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Test Data",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        200,
+        0
+      ],
+      "id": "test-data"
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "create",
+        "inboxId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_INBOX_ID"
+        },
+        "subject": "=Verify your account {{ $json.token }}",
+        "content": {
+          "html": "=<p>Hi! Your verification code is <b>482913</b>.</p><p><a href=\"https://app.example.com/verify?token={{ $json.token }}\">Verify email</a> or <a href=\"https://app.example.com/help\">get help</a>.</p>",
+          "text": "=Your verification code is 482913. Verify: https://app.example.com/verify?token={{ $json.token }}"
+        }
+      },
+      "name": "Create Test Email",
+      "type": "n8n-nodes-mailosaur.mailosaur",
+      "typeVersion": 1,
+      "position": [
+        400,
+        0
+      ],
+      "id": "create-test-email",
+      "credentials": {
+        "mailosaurApi": {
+          "name": "Mailosaur account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "waitFor",
+        "inboxId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_INBOX_ID"
+        },
+        "criteria": {
+          "subject": "={{ $('Test Data').item.json.token }}"
+        },
+        "timeout": 60,
+        "options": {
+          "receivedAfter": "={{ $('Test Data').item.json.startedAt }}",
+          "linkFilter": "/verify"
+        }
+      },
+      "name": "Wait For Email",
+      "type": "n8n-nodes-mailosaur.mailosaur",
+      "typeVersion": 1,
+      "position": [
+        600,
+        0
+      ],
+      "id": "wait-for-email",
+      "credentials": {
+        "mailosaurApi": {
+          "name": "Mailosaur account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "get",
+        "messageId": "={{ $json.id }}",
+        "simplify": false,
+        "options": {
+          "codePattern": "code is (\\d{6})"
+        }
+      },
+      "name": "Get Full Message",
+      "type": "n8n-nodes-mailosaur.mailosaur",
+      "typeVersion": 1,
+      "position": [
+        800,
+        0
+      ],
+      "id": "get-full-message",
+      "credentials": {
+        "mailosaurApi": {
+          "name": "Mailosaur account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "search",
+        "inboxId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_INBOX_ID"
+        },
+        "criteria": {
+          "subject": "={{ $('Test Data').item.json.token }}"
+        },
+        "returnAll": true
+      },
+      "name": "Search By Subject",
+      "type": "n8n-nodes-mailosaur.mailosaur",
+      "typeVersion": 1,
+      "position": [
+        1000,
+        0
+      ],
+      "id": "search-by-subject",
+      "credentials": {
+        "mailosaurApi": {
+          "name": "Mailosaur account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "delete",
+        "messageId": "={{ $('Wait For Email').item.json.id }}"
+      },
+      "name": "Delete Message",
+      "type": "n8n-nodes-mailosaur.mailosaur",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        0
+      ],
+      "id": "delete-message",
+      "credentials": {
+        "mailosaurApi": {
+          "name": "Mailosaur account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Test Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test Data": {
+      "main": [
+        [
+          {
+            "node": "Create Test Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Test Email": {
+      "main": [
+        [
+          {
+            "node": "Wait For Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait For Email": {
+      "main": [
+        [
+          {
+            "node": "Get Full Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Full Message": {
+      "main": [
+        [
+          {
+            "node": "Search By Subject",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search By Subject": {
+      "main": [
+        [
+          {
+            "node": "Delete Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

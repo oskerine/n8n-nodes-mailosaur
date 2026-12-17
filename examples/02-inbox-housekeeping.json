@@ -1,0 +1,299 @@
+{
+  "name": "Mailosaur: inbox housekeeping",
+  "nodes": [
+    {
+      "parameters": {},
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "start"
+    },
+    {
+      "parameters": {
+        "resource": "inbox",
+        "operation": "getAll"
+      },
+      "name": "Get Inboxes",
+      "type": "n8n-nodes-mailosaur.mailosaur",
+      "typeVersion": 1,
+      "position": [
+        200,
+        0
+      ],
+      "id": "get-inboxes",
+      "credentials": {
+        "mailosaurApi": {
+          "name": "Mailosaur account"
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "resource": "inbox",
+        "operation": "create",
+        "name": "={{ 'n8n temp ' + $now.toMillis() }}"
+      },
+      "name": "Create Temp Inbox",
+      "type": "n8n-nodes-mailosaur.mailosaur",
+      "typeVersion": 1,
+      "position": [
+        400,
+        0
+      ],
+      "id": "create-temp-inbox",
+      "credentials": {
+        "mailosaurApi": {
+          "name": "Mailosaur account"
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "resource": "inbox",
+        "operation": "update",
+        "inboxId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $json.id }}"
+        },
+        "name": "={{ $json.name + ' renamed' }}"
+      },
+      "name": "Rename Inbox",
+      "type": "n8n-nodes-mailosaur.mailosaur",
+      "typeVersion": 1,
+      "position": [
+        600,
+        0
+      ],
+      "id": "rename-inbox",
+      "credentials": {
+        "mailosaurApi": {
+          "name": "Mailosaur account"
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "resource": "inbox",
+        "operation": "get",
+        "inboxId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $json.id }}"
+        }
+      },
+      "name": "Get Inbox",
+      "type": "n8n-nodes-mailosaur.mailosaur",
+      "typeVersion": 1,
+      "position": [
+        800,
+        0
+      ],
+      "id": "get-inbox",
+      "credentials": {
+        "mailosaurApi": {
+          "name": "Mailosaur account"
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "getAll",
+        "inboxId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $json.id }}"
+        },
+        "limit": 10
+      },
+      "name": "List Messages",
+      "type": "n8n-nodes-mailosaur.mailosaur",
+      "typeVersion": 1,
+      "position": [
+        1000,
+        0
+      ],
+      "id": "list-messages",
+      "credentials": {
+        "mailosaurApi": {
+          "name": "Mailosaur account"
+        }
+      },
+      "alwaysOutputData": true,
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "deleteAll",
+        "inboxId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Get Inbox').item.json.id }}"
+        }
+      },
+      "name": "Delete All Messages",
+      "type": "n8n-nodes-mailosaur.mailosaur",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        0
+      ],
+      "id": "delete-all-messages",
+      "credentials": {
+        "mailosaurApi": {
+          "name": "Mailosaur account"
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "resource": "inbox",
+        "operation": "delete",
+        "inboxId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Get Inbox').item.json.id }}"
+        }
+      },
+      "name": "Delete Temp Inbox",
+      "type": "n8n-nodes-mailosaur.mailosaur",
+      "typeVersion": 1,
+      "position": [
+        1400,
+        0
+      ],
+      "id": "delete-temp-inbox",
+      "credentials": {
+        "mailosaurApi": {
+          "name": "Mailosaur account"
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "resource": "usage",
+        "operation": "getLimits"
+      },
+      "name": "Usage Limits",
+      "type": "n8n-nodes-mailosaur.mailosaur",
+      "typeVersion": 1,
+      "position": [
+        1600,
+        0
+      ],
+      "id": "usage-limits",
+      "credentials": {
+        "mailosaurApi": {
+          "name": "Mailosaur account"
+        }
+      },
+      "executeOnce": true
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Get Inboxes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Inboxes": {
+      "main": [
+        [
+          {
+            "node": "Create Temp Inbox",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Temp Inbox": {
+      "main": [
+        [
+          {
+            "node": "Rename Inbox",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rename Inbox": {
+      "main": [
+        [
+          {
+            "node": "Get Inbox",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Inbox": {
+      "main": [
+        [
+          {
+            "node": "List Messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List Messages": {
+      "main": [
+        [
+          {
+            "node": "Delete All Messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete All Messages": {
+      "main": [
+        [
+          {
+            "node": "Delete Temp Inbox",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete Temp Inbox": {
+      "main": [
+        [
+          {
+            "node": "Usage Limits",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

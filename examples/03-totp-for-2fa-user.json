@@ -1,0 +1,53 @@
+{
+  "name": "Mailosaur: one-time password for a 2FA test user",
+  "nodes": [
+    {
+      "parameters": {},
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "start"
+    },
+    {
+      "parameters": {
+        "resource": "device",
+        "operation": "otpFromSecret",
+        "sharedSecret": "JBSWY3DPEHPK3PXP"
+      },
+      "name": "Generate TOTP",
+      "type": "n8n-nodes-mailosaur.mailosaur",
+      "typeVersion": 1,
+      "position": [
+        200,
+        0
+      ],
+      "id": "generate-totp",
+      "credentials": {
+        "mailosaurApi": {
+          "name": "Mailosaur account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Generate TOTP",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
