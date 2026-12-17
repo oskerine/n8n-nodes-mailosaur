@@ -2,8 +2,13 @@
 
 ## Unreleased
 
+## 0.1.1 (2026-12-17)
+
 - Clearer error when Mailosaur answers 403, in particular for Device (Authenticator/TOTP) operations on plans without that feature.
 - Documented that Body Contains only matches the HTML body.
+- Removed scaffold notes from the repository.
+- CI runs on Node.js 22 and 24.
+- Publish workflow: npm trusted publishing (OIDC) with provenance, npm >= 11.5.1, no npm token.
 
 ## 0.1.0 (2026-12-17)
 
