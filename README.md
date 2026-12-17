@@ -35,12 +35,12 @@ Your inbox ID is the first part of its email domain: for `abcd1234.mailosaur.net
 
 ## Operations
 
-| Resource | Operations |
-| --- | --- |
-| Message | **Wait For** (poll until a matching email or SMS arrives), Get, Get Many, Search, Create, Forward, Delete, Delete All |
-| Inbox | Create, Get, Get Many, Update (rename), Delete |
-| Device | Get One-Time Password, Generate One-Time Password (from a shared secret), Create, Get Many, Delete |
-| Usage | Get Limits, Get Transactions |
+| Resource | Operations                                                                                                            |
+| -------- | --------------------------------------------------------------------------------------------------------------------- |
+| Message  | **Wait For** (poll until a matching email or SMS arrives), Get, Get Many, Search, Create, Forward, Delete, Delete All |
+| Inbox    | Create, Get, Get Many, Update (rename), Delete                                                                        |
+| Device   | Get One-Time Password, Generate One-Time Password (from a shared secret), Create, Get Many, Delete                    |
+| Usage    | Get Limits, Get Transactions                                                                                          |
 
 Inboxes are picked from a searchable list or entered by ID.
 
@@ -58,6 +58,7 @@ With **Simplify** on (default) the output has at most 10 fields: `id, type, rece
 **Wait For** polls Mailosaur's search API with the back-off Mailosaur suggests (the `x-ms-delay` header, like the official clients) until a message matches or the timeout passes.
 
 - **Search Criteria**: Sent To, Sent From, Subject Contains, Body Contains, Match All/Any. At least one is required.
+- **Body Contains** is matched by Mailosaur against the HTML body only. A message that has only a plain-text body is not found by it, so search by subject or recipient in that case.
 - **Look Back (Minutes)** (default 60) or **Received After**: ignore older messages. For reliable tests set **Received After** to the time your workflow triggered the email, e.g. `{{ $('Trigger').item.json.startedAt }}`.
 - **Error on Timeout** off: output `{ "found": false }` instead of failing, so you can branch on it.
 
@@ -73,9 +74,9 @@ A typical sign-up test:
 4. Use `{{ $json.code }}` or `{{ $json.link }}` to finish the flow (another HTTP Request).
 5. **Mailosaur → Message → Delete** to clean up.
 
-Message → **Create** (with *Send To Verified Address* off) puts a test message straight into an inbox without sending email. That is handy for trying the node without an app.
+Message → **Create** (with _Send To Verified Address_ off) puts a test message straight into an inbox without sending email. That is handy for trying the node without an app.
 
-For 2FA test users, save the user's TOTP secret as a **Device**, then use **Get One-Time Password** in each run.
+For 2FA test users, save the user's TOTP secret as a **Device**, then use **Get One-Time Password** in each run. The Authenticator (2FA) API is only part of some Mailosaur plans; if your plan or trial does not include it, Device operations fail with a 403 error that says so.
 
 The node can be used as an AI agent tool.
 
@@ -94,12 +95,12 @@ Ready-to-import workflows are in [`examples/`](examples):
 
 ## Development
 
-~~~bash
+```bash
 npm install
 npm run lint
 npm test        # unit tests (no network)
 npm run build
-~~~
+```
 
 The API logic lives in [`core/`](core) (no n8n imports, unit-tested with a fake transport). The node in [`nodes/Mailosaur`](nodes/Mailosaur) only maps parameters to it. See [CONTRIBUTING.md](CONTRIBUTING.md) for how to add an operation or a code extractor.
 

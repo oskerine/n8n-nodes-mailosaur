@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Clearer error when Mailosaur answers 403, in particular for Device (Authenticator/TOTP) operations on plans without that feature.
+- Documented that Body Contains only matches the HTML body.
+
 ## 0.1.0 (2026-12-17)
 
 First release.

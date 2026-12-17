@@ -72,8 +72,9 @@ export class Mailosaur implements INodeType {
 		const items = this.getInputData();
 		const out: INodeExecutionData[] = [];
 		const client = createClient(this);
+		let resource = '';
 		for (let i = 0; i < items.length; i++) {
-			const resource = this.getNodeParameter('resource', i) as string;
+			resource = this.getNodeParameter('resource', i) as string;
 			const operation = this.getNodeParameter('operation', i) as string;
 			try {
 				const handler = handlers[resource]?.[operation];
@@ -87,20 +88,26 @@ export class Mailosaur implements INodeType {
 				const list: IDataObject[] = Array.isArray(result) ? result : [result];
 				for (const json of list) out.push({ json, pairedItem: { item: i } });
 			} catch (error) {
+				const status = (error as { httpCode?: string }).httpCode;
+				let message: string | undefined;
+				if (status === '401')
+					message = 'Mailosaur rejected the API key (401). Check the credential.';
+				if (status === '403' && resource === 'device')
+					message =
+						'Mailosaur refused access to the Authenticator (2FA) API (403). This feature is only included in some Mailosaur plans, and the trial account does not include it.';
+				else if (status === '403')
+					message =
+						'Mailosaur refused this request (403). The API key may not have access to this inbox.';
 				if (this.continueOnFail()) {
-					out.push({ json: { error: (error as Error).message }, pairedItem: { item: i } });
+					out.push({
+						json: { error: message ?? (error as Error).message },
+						pairedItem: { item: i },
+					});
 					continue;
 				}
 				if (error instanceof NodeOperationError)
 					throw new NodeOperationError(this.getNode(), error, { itemIndex: i });
-				const status = (error as { httpCode?: string; statusCode?: number }).httpCode;
-				throw new NodeApiError(this.getNode(), error as JsonObject, {
-					itemIndex: i,
-					message:
-						status === '401'
-							? 'Mailosaur rejected the API key (401). Check the credential.'
-							: undefined,
-				});
+				throw new NodeApiError(this.getNode(), error as JsonObject, { itemIndex: i, message });
 			}
 		}
 		return [out];

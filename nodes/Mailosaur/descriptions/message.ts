@@ -16,7 +16,8 @@ const criteria: INodeProperties = {
 			name: 'body',
 			type: 'string',
 			default: '',
-			description: 'Text to find in the HTML or text body',
+			description:
+				'Text to find in the message body. Mailosaur searches the HTML body only, so a message with no HTML part is not found by this criterion; search by subject or recipient instead.',
 		},
 		{
 			displayName: 'Match',
