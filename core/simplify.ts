@@ -1,4 +1,4 @@
-import { extract, ExtractOptions } from './extract';
+import { extract, plainText, type ExtractOptions } from './extract';
 import type { Message, MessageAddress, MessageSummary } from './types';
 
 const addr = (a?: MessageAddress) => (a ? a.email || a.phone || a.name || '' : '');
@@ -16,7 +16,7 @@ export function simplifyMessage(m: Message, options: ExtractOptions = {}) {
 		code: x.code,
 		link: x.link,
 		links: x.links,
-		text: m.text?.body ?? '',
+		text: plainText(m),
 	};
 }
 

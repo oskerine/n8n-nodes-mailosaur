@@ -85,6 +85,13 @@ describe('simplifyMessage', () => {
 			code: '482913',
 		});
 	});
+
+	it('uses HTML-derived plain text when a message has no text part', () => {
+		const htmlOnly = msg({ text: undefined });
+		const s = simplifyMessage(htmlOnly);
+		expect(s.text).toBe('Code 482913 Verify');
+		expect(Object.keys(s).length).toBeLessThanOrEqual(10);
+	});
 });
 
 describe('MailosaurClient', () => {

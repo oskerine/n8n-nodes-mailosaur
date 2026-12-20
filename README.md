@@ -51,7 +51,7 @@ Inboxes are picked from a searchable list or entered by ID.
 - `code` / `codes`: codes Mailosaur detected in the message. If it found none, standalone 4–8 digit numbers. Set **Code Pattern** (a regular expression; the first capture group is used) for any other format.
 - `link` / `links`: unique links from the HTML and text body. **Link Filter** keeps links that contain a text, or match `/regex/`.
 
-With **Simplify** on (default) the output has at most 10 fields: `id, type, received, subject, from, to, code, link, links, text`. Turn it off to get the full Mailosaur message plus an `extracted` object.
+With **Simplify** on (default) the output has at most 10 fields: `id, type, received, subject, from, to, code, link, links, text`. `text` is the plain-text body, or the HTML body with tags stripped when a message has no text part. Turn it off to get the full Mailosaur message plus an `extracted` object.
 
 ### Waiting
 

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fixed Simplify's `text` field for HTML-only emails: it now falls back to the HTML body with tags stripped instead of returning an empty string.
+
 ## 0.1.1 (2026-12-17)
 
 - Clearer error when Mailosaur answers 403, in particular for Device (Authenticator/TOTP) operations on plans without that feature.
