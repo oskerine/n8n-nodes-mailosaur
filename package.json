@@ -1,6 +1,6 @@
 {
 	"name": "n8n-nodes-mailosaur",
-	"version": "0.1.1",
+	"version": "0.1.2",
 	"description": "Mailosaur node for n8n: wait for test emails and SMS, extract verification codes and magic links, manage inboxes and virtual 2FA devices",
 	"license": "MIT",
 	"homepage": "https://github.com/oskerine/n8n-nodes-mailosaur#readme",
