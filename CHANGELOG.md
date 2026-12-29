@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.1.3 (2026-12-29)
+
+- Republished from GitHub Actions with npm provenance. No functional changes.
+
 ## 0.1.2 (2026-12-24)
 
 - Fixed Simplify's `text` field for HTML-only emails: it now falls back to the HTML body with tags stripped instead of returning an empty string.
